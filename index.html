@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>نظام تخطيط الإنتاج وموازنة خط الإنتاج</title>
+<link href="style.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+<div class="hero-card">
+<div class="top-line">
+<div class="badge" data-i18n="badge">🏭 نظام تخطيط إنتاج ذكي</div>
+<div class="hero-actions">
+<button class="about-btn" onclick="openAboutModal()" title="معلومات المشروع">ⓘ</button>
+</div>
+</div>
+<h1 data-i18n="mainTitle">نظام تخطيط الإنتاج وموازنة خط الإنتاج</h1>
+<p data-i18n="mainDesc">نظام عربي احترافي لتحليل الإنتاج، رسم خرائط العمليات، مخطط التدفق، مخطط خط التوازن، مخطط جانت، التنبؤ بالخطر، وإخراج التقرير النهائي.</p>
+</div>
+<div class="hero-side">
+<div class="mini-card"><strong id="heroDemand">20</strong><span data-i18n="requiredMonth">الوحدات المطلوبة / شهر</span></div>
+<div class="mini-card"><strong id="heroActual">10</strong><span data-i18n="actualMonth">الإنتاج الفعلي / شهر</span></div>
+<div class="mini-card"><strong id="heroEff">50%</strong><span data-i18n="efficiencyText">كفاءة الإنتاج</span></div>
+<div class="mini-card"><strong id="heroStatus">Behind</strong><span data-i18n="statusText">حالة الإنتاج الحالية</span></div>
+<button class="dashboard-shortcut" onclick="openDashboardShortcut()" type="button">
+<span class="shortcut-icon">📊</span>
+<span class="shortcut-text">
+<strong data-i18n="dashboardShortcutTitle">لوحة التحكم</strong>
+<small data-i18n="dashboardShortcutDesc">افتح ملخص الأداء والنتائج السريعة</small>
+</span>
+</button>
+</div>
+</header>
+<nav class="tabs">
+<button class="tab-btn active" data-i18n="tabDashboard" onclick="showTab('dashboard', this)">لوحة التحكم</button>
+<button class="tab-btn" data-i18n="tabData" onclick="showTab('data', this)">إدخال البيانات</button>
+<button class="tab-btn" data-i18n="tabProcess" onclick="showTab('process', this)">خريطة العمليات</button>
+<button class="tab-btn" data-i18n="tabFlow" onclick="showTab('flow', this)">مخطط التدفق</button>
+<button class="tab-btn" data-i18n="tabLOB" onclick="showTab('lob', this)">مخطط خط التوازن</button>
+<button class="tab-btn" data-i18n="tabGantt" onclick="showTab('gantt', this)">مخطط جانت</button>
+<button class="tab-btn" data-i18n="tabPlan" onclick="showTab('plan', this)">خطة التشغيل</button>
+<button class="tab-btn" data-i18n="tabBalance" onclick="showTab('balance', this)">موازنة الخط</button>
+<button class="tab-btn" data-i18n="tabRisk" onclick="showTab('risk', this)">التنبؤ بالخطر</button>
+<button class="tab-btn" data-i18n="tabReport" onclick="showTab('report', this)">التقرير النهائي</button>
+</nav>
+<section class="section active" id="dashboard">
+<div class="section-head">
+<div>
+<h2 data-i18n="dashTitle">لوحة تحليل الإنتاج</h2>
+<p data-i18n="dashDesc">ملخص سريع لحالة الإنتاج والأداء الحالي.</p>
+</div>
+<button class="btn" data-i18n="generateBtn" onclick="recalculate()">توليد التحليل</button>
+</div>
+<div class="grid-4">
+<div class="stat"><div class="label" data-i18n="monthlyDemand">الطلب الشهري</div><div class="value" id="demandStat">20</div><div class="hint" data-i18n="unitsMonth">وحدة / شهر</div></div>
+<div class="stat"><div class="label" data-i18n="actualProduction">الإنتاج الفعلي</div><div class="value" id="actualStat">10</div><div class="hint" data-i18n="unitsMonth">وحدة / شهر</div></div>
+<div class="stat"><div class="label" data-i18n="productionGap">عجز الإنتاج</div><div class="value danger-text" id="gapStat">10</div><div class="hint" data-i18n="shortageMonth">وحدة عجز / شهر</div></div>
+<div class="stat"><div class="label" data-i18n="efficiency">الكفاءة</div><div class="value warning-text" id="effStat">50%</div><div class="hint" data-i18n="actualRequired">الفعلي ÷ المطلوب</div></div>
+</div>
+<div class="progress-box">
+<div class="progress-label">
+<span data-i18n="achievement">نسبة تحقيق الإنتاج</span>
+<span id="progressText">50%</span>
+</div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+</section>
+<section class="section" id="data">
+<div class="section-head">
+<div>
+<h2 data-i18n="inputTitle">إدخال البيانات</h2>
+<p data-i18n="inputDesc">غيّر بيانات المنتج والعمليات، وكل الشارتات ستتحدث تلقائيًا.</p>
+</div>
+<button class="btn" data-i18n="updateBtn" onclick="recalculate()">تحديث النتائج</button>
+</div>
+<div class="input-panel">
+<div class="form-grid">
+<div>
+<label data-i18n="productTemplate">قالب المنتج</label>
+<select id="productTemplate" onchange="loadProductTemplate(this.value)">
+<option data-i18n-option="templateProductA" value="productA">منتج أساسي</option>
+<option data-i18n-option="templatePlasticBags" value="plasticBags">أكياس بلاستيك</option>
+<option data-i18n-option="templatePaperBags" value="paperBags">أكياس ورق</option>
+<option data-i18n-option="templateCartonBox" value="cartonBox">علب كرتون</option>
+<option data-i18n-option="templateWaterBottle" value="waterBottle">زجاجات مياه</option>
+<option data-i18n-option="templateCustom" value="custom">إدخال يدوي / منتج خاص</option>
+</select>
+</div>
+<div><label data-i18n="productName">اسم المنتج</label><input id="productName" oninput="markCustomMode()" value="منتج A"/></div>
+<div><label data-i18n="requiredUnits">الوحدات المطلوبة / شهر</label><input id="monthlyDemand" oninput="markCustomMode()" type="number" value="20"/></div>
+<div><label data-i18n="actualUnits">الإنتاج الفعلي / شهر</label><input id="actualProduction" oninput="markCustomMode()" type="number" value="10"/></div>
+<div><label data-i18n="workingDays">أيام العمل / شهر</label><input id="workingDays" oninput="markCustomMode()" type="number" value="26"/></div>
+<div><label data-i18n="studyPeriod">فترة الدراسة / شهر</label><input id="studyMonths" oninput="markCustomMode()" type="number" value="2"/></div>
+<div><label data-i18n="riskRatio">نسبة الأمان</label><input id="riskThreshold" oninput="markCustomMode()" step="0.1" type="number" value="1.5"/></div>
+</div>
+<div class="template-hint" data-i18n="templateHint">اختار قالب جاهز فيتم ملء العمليات تلقائيًا، أو اختار إدخال يدوي واكتب بياناتك بنفسك.</div>
+<h3 class="small-title" data-i18n="addOperationTitle">إضافة عملية جديدة</h3>
+<div class="form-grid">
+<div><label data-i18n="partStage">الجزء / المرحلة</label><input id="newPart" placeholder="مثال: مرحلة الخامات"/></div>
+<div><label data-i18n="principalEvent">العملية الرئيسية</label><input id="newEvent" placeholder="مثال: استلام الخامات"/></div>
+<div>
+<label data-i18n="source">المصدر</label>
+<select id="newSource">
+<option data-i18n-option="sourcePurchased" value="Purchased">مشتراة</option>
+<option data-i18n-option="sourceCompany" value="Company">داخل المصنع</option>
+<option data-i18n-option="sourceInventory" value="Inventory">المخزن</option>
+</select>
+</div>
+<div><label data-i18n="leadTime">زمن التنفيذ</label><input id="newLead" placeholder="60" type="number"/></div>
+<div><label data-i18n="volume">الكمية</label><input id="newVolume" placeholder="90" type="number"/></div>
+</div>
+<button class="btn secondary" data-i18n="addOperationBtn" onclick="addOperation()">+ إضافة عملية</button>
+<h3 class="small-title" data-i18n="lobInputTitle">مدخلات مخطط خط التوازن</h3>
+<div class="form-grid">
+<div><label data-i18n="activityAName">اسم النشاط الأول</label><input id="lobAName" value="نشاط A"/></div>
+<div><label data-i18n="activityAUnits">وحدات النشاط الأول</label><input id="lobAUnits" type="number" value="70"/></div>
+<div><label data-i18n="activityAStart">بداية النشاط الأول</label><input id="lobAStart" type="number" value="0"/></div>
+<div><label data-i18n="activityADuration">مدة النشاط الأول</label><input id="lobADuration" type="number" value="47"/></div>
+<div><label data-i18n="activityAColor">لون النشاط الأول</label><input id="lobAColor" value="#a855f7"/></div>
+</div>
+<div class="form-grid">
+<div><label data-i18n="activityBName">اسم النشاط الثاني</label><input id="lobBName" value="نشاط B"/></div>
+<div><label data-i18n="activityBUnits">وحدات النشاط الثاني</label><input id="lobBUnits" type="number" value="60"/></div>
+<div><label data-i18n="activityBStart">بداية النشاط الثاني</label><input id="lobBStart" type="number" value="26"/></div>
+<div><label data-i18n="activityBDuration">مدة النشاط الثاني</label><input id="lobBDuration" type="number" value="30"/></div>
+<div><label data-i18n="activityBColor">لون النشاط الثاني</label><input id="lobBColor" value="#14b8a6"/></div>
+</div>
+</div>
+<br/>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th data-i18n="partStage">الجزء / المرحلة</th>
+<th data-i18n="principalEvent">العملية الرئيسية</th>
+<th data-i18n="source">المصدر</th>
+<th data-i18n="leadTime">زمن التنفيذ</th>
+<th data-i18n="volume">الكمية</th>
+<th class="delete-col" data-i18n="action">إجراء</th>
+</tr>
+</thead>
+<tbody id="operationsTable"></tbody>
+</table>
+</div>
+</section>
+<section class="section" id="process">
+<div class="section-head">
+<div>
+<h2 data-i18n="processTitle">1. خريطة العمليات</h2>
+<p data-i18n="processDesc">تسلسل بصري للعمليات الرئيسية مقسمة حسب أجزاء المنتج والتجميع النهائي.</p>
+</div>
+</div>
+<div class="process-explanation" data-i18n="processMapText"><strong>خريطة العملية:</strong> يتم تجهيز الجزء الأول والثاني والثالث أولًا، ثم تبدأ عمليات التجميع، وفي النهاية يتم شحن المنتج النهائي.</div>
+<div class="process-board" id="processBoard"></div>
+</section>
+<section class="section" id="flow">
+<div class="section-head">
+<div>
+<h2 data-i18n="flowTitle">مخطط التدفق</h2>
+<p data-i18n="flowDesc">مخطط تدفق تلقائي يعتمد على العمليات والمراحل التي تدخلها.</p>
+</div>
+</div>
+<div class="flow-note" data-i18n="flowNote">مخطط التدفق يجمع العمليات حسب المرحلة، ثم يربط كل الأجزاء بعمليات التجميع ثم الشحن.</div>
+<div class="svg-card" id="flowChartContainer"></div>
+</section>
+<section class="section" id="lob">
+<div class="section-head">
+<div>
+<h2 data-i18n="lobTitle">مخطط خط التوازن</h2>
+<p data-i18n="lobDesc">مخطط خط التوازن مشابه للمثال، ويعرض النشاط الأول والنشاط الثاني وتأخير البداية.</p>
+</div>
+</div>
+<div class="flow-note" data-i18n="lobNote">هذا المخطط يستخدم القيم التي تدخلها في صفحة إدخال البيانات لرسم الأنشطة ومحور الزمن ومحور الوحدات وتأخير البداية.</div>
+<div class="svg-card" id="lobChartContainer"></div>
+</section>
+<section class="section" id="gantt">
+<div class="section-head">
+<div>
+<h2 data-i18n="ganttTitle">2. مخطط جانت</h2>
+<p data-i18n="ganttDesc">مخطط زمني يوضح الفرق في زمن التنفيذ بين العمليات.</p>
+</div>
+</div>
+<div class="gantt-wrap"><div class="gantt" id="ganttChart"></div></div>
+</section>
+<section class="section" id="plan">
+<div class="section-head">
+<div>
+<h2 data-i18n="planTitle">3. خطة التشغيل</h2>
+<p data-i18n="planDesc">معدل الإنتاج المطلوب، معدل الإنتاج الفعلي، العجز، ونسبة التحسين المطلوبة.</p>
+</div>
+</div>
+<div class="analysis-grid">
+<div class="analysis-card">
+<h3 data-i18n="rateAnalysis">تحليل معدل الإنتاج</h3>
+<p id="planSummary"></p>
+</div>
+<div class="analysis-card">
+<h3 data-i18n="recommendedPlan">خطة التشغيل المقترحة</h3>
+<ul id="planRecommendations"></ul>
+</div>
+</div>
+</section>
+<section class="section" id="balance">
+<div class="section-head">
+<div>
+<h2 data-i18n="balanceTitle">4. موازنة الخط والاستنتاج</h2>
+<p data-i18n="balanceDesc">تحديد عنق الزجاجة وتقييم هل خط الإنتاج متوازن أم لا.</p>
+</div>
+</div>
+<div class="analysis-grid">
+<div class="analysis-card">
+<h3 data-i18n="bottleneckAnalysis">تحليل عنق الزجاجة</h3>
+<p id="bottleneckText"></p>
+<div class="table-wrap" style="margin-top:14px;">
+<table>
+<thead>
+<tr>
+<th data-i18n="operation">العملية</th>
+<th data-i18n="leadTime">زمن التنفيذ</th>
+<th data-i18n="volume">الكمية</th>
+<th data-i18n="status">الحالة</th>
+</tr>
+</thead>
+<tbody id="bottleneckTable"></tbody>
+</table>
+</div>
+</div>
+<div class="analysis-card">
+<h3 data-i18n="finalConclusion">الاستنتاج النهائي</h3>
+<p id="balanceConclusion"></p>
+<ul id="balanceRecommendations"></ul>
+</div>
+</div>
+</section>
+<section class="section" id="risk">
+<div class="section-head">
+<div>
+<h2 data-i18n="riskTitle">5. التنبؤ بالخطر</h2>
+<p data-i18n="riskDesc">التنبؤ بخطر كل عملية باستخدام: زمن تنفيذ العملية ÷ أيام العمل في الشهر.</p>
+</div>
+<button class="btn" data-i18n="updateBtn" onclick="recalculate()">تحديث النتائج</button>
+</div>
+<div class="analysis-grid">
+<div class="analysis-card">
+<h3 data-i18n="riskRuleTitle">قاعدة الخطر</h3>
+<p id="riskRuleText"></p>
+</div>
+<div class="analysis-card">
+<h3 data-i18n="riskSummaryTitle">ملخص الخطر</h3>
+<p id="riskSummary"></p>
+</div>
+</div>
+<br/>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th data-i18n="operation">العملية</th>
+<th data-i18n="leadTime">زمن التنفيذ</th>
+<th data-i18n="workingDays">أيام العمل / شهر</th>
+<th data-i18n="riskCalculation">الزمن ÷ الأيام</th>
+<th data-i18n="status">الحالة</th>
+<th data-i18n="riskTreatment">طريقة العلاج</th>
+</tr>
+</thead>
+<tbody id="riskTable"></tbody>
+</table>
+</div>
+</section>
+<section class="section" id="report">
+<div class="section-head">
+<div>
+<h2 data-i18n="reportTitle">التقرير النهائي</h2>
+<p data-i18n="reportDesc">تقرير جاهز للطباعة أو الحفظ PDF من المتصفح.</p>
+</div>
+</div>
+<div class="report" id="finalReport"></div>
+<div class="footer-actions">
+<button class="btn secondary" data-i18n="printBtn" onclick="window.print()">طباعة / حفظ كملف PDF</button>
+</div>
+</section>
+</div>
+<div class="modal-overlay" id="aboutModal">
+<div class="about-modal">
+<button class="modal-close" onclick="closeAboutModal()">×</button>
+<div class="about-icon">🏭</div>
+<h2 data-i18n="aboutTitle">معلومات المشروع</h2>
+<p class="about-subtitle" data-i18n="aboutSubtitle">نظام تخطيط الإنتاج وموازنة خط الإنتاج</p>
+<div class="about-info">
+<div>
+<span data-i18n="studentNameLabel">إعداد</span>
+<strong data-i18n="studentName">المهندس محمد الصافي محمد القزاز</strong>
+</div>
+<div>
+<span data-i18n="supervisorLabel">الدكتورة المشرفة</span>
+<strong data-i18n="supervisorName">الدكتورة حنان قوطه</strong>
+</div>
+</div>
+<p class="about-text" data-i18n="aboutText">تم تصميم هذا الموقع لمساعدة المصانع في تخطيط الإنتاج من خلال تحليل بيانات العمليات، ورسم خريطة العمليات، وإنشاء مخطط جانت، والتنبؤ بالخطر، وتحديد عنق الزجاجة، وتقديم توصيات لموازنة خط الإنتاج. يتيح النظام للمستخدم تغيير المعطيات وإعادة توليد التحليل والشارتات والتقرير النهائي بشكل فوري واحترافي.</p>
+</div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
